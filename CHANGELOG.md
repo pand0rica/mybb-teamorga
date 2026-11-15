@@ -7,6 +7,7 @@ All notable changes to Teamorga are documented here.
 ## [Unreleased]
 
 ### Added
+- **UserCP "My team tasks":** topics you own where all responses are in now appear as a task (implement/publish). Needs at least one active suggestion; the team account is ignored.
 - **Archive forums:** new setting (forum select). Topics in these forums are treated like priority "Inactive" (no reminders, no open-task alerts); the stored priority stays untouched. Upgrade: deactivate and reactivate the plugin to create the setting.
 - **Add a suggestion afterwards:** authors can attach a suggestion to their own, already posted replies in Teamorga threads via an "Add suggestion" button under the post. Upgrade: deactivate and reactivate the plugin to load the new templates.
 - **UserCP page "My team tasks"** (`usercp.php?action=teamorga`): open topics and unvoted suggestions of the current team member, sorted by deadline (suggestions by post order).

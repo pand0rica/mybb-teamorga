@@ -116,7 +116,7 @@ $l['myalerts_setting_teamorga_time_proposal']   = "Möchtest du eine Benachricht
 // UserCP: team tasks page
 $l['teamorga_ucp_nav'] = 'Meine Teamaufgaben';
 $l['teamorga_ucp_title'] = 'Meine Teamaufgaben';
-$l['teamorga_ucp_intro'] = 'Alle Themen und Vorschläge, bei denen deine Rückmeldung noch fehlt – sortiert nach Deadline, Vorschläge in der Reihenfolge der Beiträge. Deine privaten Erinnerungen stehen mit dabei.';
+$l['teamorga_ucp_intro'] = 'Alle Themen und Vorschläge, bei denen deine Rückmeldung noch fehlt, dazu deine eigenen Themen, bei denen alle Rückmeldungen da sind und du sie umsetzen bzw. veröffentlichen musst – sortiert nach Deadline, Vorschläge in der Reihenfolge der Beiträge. Deine privaten Erinnerungen stehen mit dabei.';
 $l['teamorga_ucp_open_tasks'] = 'Offene Aufgaben';
 $l['teamorga_ucp_no_tasks'] = 'Aktuell gibt es nichts zu tun.';
 $l['teamorga_ucp_no_deadline'] = 'keine Deadline';
@@ -124,6 +124,7 @@ $l['teamorga_ucp_overdue'] = 'Überfällig';
 $l['teamorga_ucp_today'] = 'Heute';
 $l['teamorga_ucp_owner'] = 'Zuständig';
 $l['teamorga_ucp_participation_open'] = 'Teilnahme noch offen';
+$l['teamorga_ucp_owner_ready'] = 'Alle Rückmeldungen erhalten – Umsetzung/Veröffentlichung liegt bei dir';
 $l['teamorga_ucp_badge_reminder'] = 'Erinnerung';
 $l['teamorga_ucp_reminder_add'] = 'Neue Erinnerung';
 $l['teamorga_ucp_reminder_title'] = 'Titel';
