@@ -2012,11 +2012,14 @@ function teamorga_get_newest_suggestion(int $tt_id, bool $skip_first = false)
  */
 function teamorga_is_approved(int $tid): bool
 {
-    global $db;
+    global $db, $mybb;
     $topic = teamorga_get_topic($tid);
     if (!$topic) {
         return false;
     }
+
+    // The team account never votes, so it must not block the "all approved" state.
+    $team_uid = (int) $mybb->settings["teamorga_id"];
 
     $open = $db->query("
         SELECT 1
@@ -2027,6 +2030,7 @@ function teamorga_is_approved(int $tid): bool
         WHERE tt.tid = {$tid}
           AND s.active = 1
           AND s.pid IS NOT NULL
+          AND p.uid != {$team_uid}
           AND p.status IN ('pending','time','unanswered')
         LIMIT 1
     ");
