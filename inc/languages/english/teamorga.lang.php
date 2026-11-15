@@ -116,7 +116,7 @@ $l['myalerts_setting_teamorga_time_proposal']   = "Receive an alert when someone
 // UserCP: team tasks page
 $l['teamorga_ucp_nav'] = 'My team tasks';
 $l['teamorga_ucp_title'] = 'My team tasks';
-$l['teamorga_ucp_intro'] = 'All topics and suggestions still waiting for your response, sorted by deadline, suggestions in post order. Your private reminders are included.';
+$l['teamorga_ucp_intro'] = 'All topics and suggestions still waiting for your response, plus your own topics where all responses are in and you need to implement or publish. Sorted by deadline, suggestions in post order. Your private reminders are included.';
 $l['teamorga_ucp_open_tasks'] = 'Open tasks';
 $l['teamorga_ucp_no_tasks'] = 'Nothing to do right now.';
 $l['teamorga_ucp_no_deadline'] = 'no deadline';
@@ -124,6 +124,7 @@ $l['teamorga_ucp_overdue'] = 'Overdue';
 $l['teamorga_ucp_today'] = 'Today';
 $l['teamorga_ucp_owner'] = 'Owner';
 $l['teamorga_ucp_participation_open'] = 'Participation still open';
+$l['teamorga_ucp_owner_ready'] = 'All responses received – implementation/publication is up to you';
 $l['teamorga_ucp_badge_reminder'] = 'Reminder';
 $l['teamorga_ucp_reminder_add'] = 'New reminder';
 $l['teamorga_ucp_reminder_title'] = 'Title';

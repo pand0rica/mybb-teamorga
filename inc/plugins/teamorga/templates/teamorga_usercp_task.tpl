@@ -8,6 +8,7 @@
 		<span>{$task_prio_label}</span>
 		<span>{$lang->teamorga_ucp_owner}: {$task_owner}</span>
 		<span class="teamorga-ucp-open">{$task_topic_open}</span>
+		<span class="teamorga-ucp-open">{$task_owner_ready}</span>
 	</div>
 	<div class="teamorga-ucp-suggestions">
 		{$task_suggestions}

@@ -123,6 +123,7 @@ The forum index shows alerts for:
 Team members get a **My team tasks** page: **User CP** (link *User Control Panel* in the header) **→ Misc → My team tasks**.
 
 - Lists every topic where your participation is still open and every suggestion you have not voted on yet.
+- Also lists topics you own where all responses are in (the team account is ignored): the implementation or publication is up to you. Topics without any active suggestion are not listed.
 - Topics are sorted by deadline (overdue first, topics without deadline last); suggestions within a topic follow the order of their posts.
 - **Private reminders:** fill in *Title*, *Date* and an optional *Note* under **New reminder** and click **Save reminder**. Reminders appear in the same list, sorted by their date. Use **Mark done** to move one to *Completed reminders* (**Reopen** brings it back) or **Delete** to remove it. Reminders are only visible to you and send no notification.
 

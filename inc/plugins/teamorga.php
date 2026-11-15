@@ -2363,6 +2363,7 @@ function teamorga_ucp_collect(int $uid): array
             "prio"        => (string) $row["prio"],
             "owner"       => (string) ($row["owner"] ?? ""),
             "topic_open"  => false,
+            "owner_ready" => false,
             "suggestions" => [],
         ];
         return true;
@@ -2416,6 +2417,35 @@ function teamorga_ucp_collect(int $uid): array
             "href"    => get_post_link($pid, $tid) . "#pid{$pid}",
             "preview" => mb_substr(strip_tags((string) $row["suggestion"]), 0, 80),
         ];
+    }
+
+    // Topics the user owns where all responses are in: the owner still has to implement/publish
+    $owner_user = get_user($uid);
+    $owner_name = isset($owner_user["username"]) ? (string) $owner_user["username"] : "";
+    if ($owner_name !== "") {
+        $q = $db->query("
+            SELECT {$topic_cols}
+            FROM " . TABLE_PREFIX . "teamorga_topic tt
+            JOIN " . TABLE_PREFIX . "threads t ON t.tid = tt.tid
+            WHERE tt.owner = '" . $db->escape_string($owner_name) . "'
+              AND " . teamorga_active_topic_sql() . "
+              AND t.visible = 1
+        ");
+        while ($row = $db->fetch_array($q)) {
+            // Needs at least one active suggestion, otherwise there is nothing to implement
+            $has_suggestion = $db->fetch_array($db->simple_select(
+                "teamorga_suggestions",
+                "id",
+                "tt_id=" . (int) $row["ttid"] . " AND active=1 AND pid IS NOT NULL",
+                ["limit" => 1]
+            ));
+            if (!$has_suggestion || !teamorga_is_approved((int) $row["tid"])) {
+                continue;
+            }
+            if ($add_group($row)) {
+                $groups[(int) $row["ttid"]]["owner_ready"] = true;
+            }
+        }
     }
 
     return array_values($groups);
@@ -2581,6 +2611,7 @@ function teamorga_usercp(): void
                 "task_badge"       => $badge($d["deadline"]),
                 "task_owner"       => htmlspecialchars_uni($d["owner"]),
                 "task_topic_open"  => $d["topic_open"] ? htmlspecialchars_uni($lang->teamorga_ucp_participation_open) : "",
+                "task_owner_ready" => $d["owner_ready"] ? htmlspecialchars_uni($lang->teamorga_ucp_owner_ready) : "",
                 "task_suggestions" => $suggestions,
             ]);
         } else {
