@@ -993,7 +993,7 @@ function teamorga_showthread()
         if ($action_type === "ownership_add") {
             $db->update_query("teamorga_topic", ["owner" => $db->escape_string($mybb->user["username"])], "id={$ttid_post}");
         } elseif ($action_type === "ownership_remove") {
-            $db->update_query("teamorga_topic", ["owner" => null], "id={$ttid_post}", 1, true);
+            $db->update_query("teamorga_topic", ["owner" => "NULL"], "id={$ttid_post}", 1, true);
         } else {
             error($lang->teamorga_err_invalid_ownership);
         }
