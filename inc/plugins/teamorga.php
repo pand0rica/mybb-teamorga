@@ -206,6 +206,13 @@ function teamorga_install()
             "value"       => ""
         ],
         [
+            "name"        => "teamorga_archive_forums",
+            "title"       => "Archive forums",
+            "description" => "Topics in these forums are treated as inactive (no reminders, no open-task alerts). No selection = none.",
+            "optionscode" => "forumselect",
+            "value"       => ""
+        ],
+        [
             "name"        => "teamorga_groups",
             "title"       => "Groups",
             "description" => "User groups that take part in Teamorga in the selected forums. Select “All groups” for everyone; no selection = none.",
@@ -343,6 +350,25 @@ function teamorga_uninstall()
 function teamorga_activate()
 {
     global $db;
+
+    // Settings added after the first release (upgrade path for existing installs)
+    $group = $db->fetch_array($db->simple_select("settinggroups", "gid", "name='teamorga'"));
+    if ($group) {
+        $exists = $db->fetch_array($db->simple_select("settings", "sid", "name='teamorga_archive_forums'"));
+        if (!$exists) {
+            $max = (int) $db->fetch_field($db->simple_select("settings", "MAX(disporder) AS m", "gid=" . (int) $group["gid"]), "m");
+            $db->insert_query("settings", [
+                "name"        => "teamorga_archive_forums",
+                "title"       => "Archive forums",
+                "description" => "Topics in these forums are treated as inactive (no reminders, no open-task alerts). No selection = none.",
+                "optionscode" => "forumselect",
+                "value"       => "",
+                "disporder"   => $max + 1,
+                "gid"         => (int) $group["gid"],
+            ]);
+            rebuild_settings();
+        }
+    }
 
     // Register stylesheet for every theme
     require_once MYBB_ADMIN_DIR . "inc/functions_themes.php";
@@ -627,7 +653,11 @@ function teamorga_forumdisplay()
         $days_left = -$days_left;
     }
 
-    $is_inactive = ($topic["prio"] === "inactive");
+    // Topics in archive forums count as inactive, whatever their stored priority is
+    $is_inactive = ($topic["prio"] === "inactive") || teamorga_is_archive_forum((int) ($thread["fid"] ?? 0));
+    if ($is_inactive) {
+        $topic["prio"] = "inactive";
+    }
 
     if ($days_left === null || $is_inactive) {
         $deadline_label = $deadline;
@@ -1657,7 +1687,7 @@ function teamorga_index()
         JOIN " . TABLE_PREFIX . "threads t ON t.tid = tt.tid
         WHERE p.uid = {$uid}
           AND p.status = 'unanswered'
-          AND tt.prio != 'inactive'
+          AND " . teamorga_active_topic_sql() . "
           AND t.visible = 1
     ");
     while ($row = $db->fetch_array($q)) {
@@ -1677,7 +1707,7 @@ function teamorga_index()
         FROM " . TABLE_PREFIX . "threads t
         JOIN " . TABLE_PREFIX . "teamorga_topic tt ON tt.tid = t.tid
         JOIN " . TABLE_PREFIX . "teamorga_topic_participants tp ON tp.tt_id = tt.id AND tp.uid = {$uid} AND tp.status != 'abstain'
-        WHERE tt.prio != 'inactive'
+        WHERE " . teamorga_active_topic_sql() . "
           AND tt.deadline != ''
           AND STR_TO_DATE(tt.deadline, '%Y-%m-%d') IS NOT NULL
           AND STR_TO_DATE(tt.deadline, '%Y-%m-%d') <= STR_TO_DATE('" . $db->escape_string($memo_cutoff) . "', '%Y-%m-%d')
@@ -1710,8 +1740,8 @@ function teamorga_index()
     );
     while ($row = $db->fetch_array($q)) {
         if (teamorga_is_approved((int) $row["tid"])) {
-            $topic_thread = $db->fetch_array($db->simple_select("threads", "subject", "tid=" . (int) $row["tid"] . " AND visible = 1"));
-            if (!$topic_thread) {
+            $topic_thread = $db->fetch_array($db->simple_select("threads", "subject, fid", "tid=" . (int) $row["tid"] . " AND visible = 1"));
+            if (!$topic_thread || teamorga_is_archive_forum((int) $topic_thread["fid"])) {
                 continue;
             }
             $subject    = htmlspecialchars_uni($topic_thread["subject"]);
@@ -1728,7 +1758,7 @@ function teamorga_index()
             FROM " . TABLE_PREFIX . "teamorga_topic tt
             LEFT JOIN " . TABLE_PREFIX . "threads t ON t.tid = tt.tid
             WHERE (tt.owner IS NULL OR tt.owner = '')
-              AND tt.prio != 'inactive'
+              AND " . teamorga_active_topic_sql() . "
               AND t.visible = 1
         ");
         while ($row = $db->fetch_array($q)) {
@@ -1957,6 +1987,53 @@ function teamorga_can_toggle_suggestion(array $suggestion, int $uid): bool
 
     $trow = $db->fetch_array($db->simple_select("teamorga_topic", "organizer_uid", "id=" . (int) $suggestion["tt_id"]));
     return $trow && (int) $trow["organizer_uid"] === $uid;
+}
+
+/**
+ * Check whether a forum is configured as archive forum.
+ * Topics in archive forums are treated like topics with priority "inactive".
+ * MyBB forumselect: "-1" = all forums, "" = none.
+ */
+function teamorga_is_archive_forum(int $fid): bool
+{
+    global $mybb;
+
+    $setting = trim((string) ($mybb->settings["teamorga_archive_forums"] ?? ""));
+    if ($setting === "" || $fid <= 0) {
+        return false;
+    }
+    if ($setting === "-1") {
+        return true;
+    }
+
+    return in_array($fid, array_map("intval", explode(",", $setting)), true);
+}
+
+/**
+ * SQL condition for "topic still counts as active": priority is not "inactive"
+ * and the thread does not live in an archive forum. Requires the threads table
+ * to be joined as $thread_alias.
+ */
+function teamorga_active_topic_sql(string $topic_alias = "tt", string $thread_alias = "t"): string
+{
+    global $mybb;
+
+    $sql     = "{$topic_alias}.prio != 'inactive'";
+    $setting = trim((string) ($mybb->settings["teamorga_archive_forums"] ?? ""));
+
+    if ($setting === "-1") {
+        return $sql . " AND 1 = 0";
+    }
+    if ($setting !== "") {
+        $fids = array_filter(array_map("intval", explode(",", $setting)), function ($fid) {
+            return $fid > 0;
+        });
+        if ($fids) {
+            $sql .= " AND {$thread_alias}.fid NOT IN (" . implode(",", $fids) . ")";
+        }
+    }
+
+    return $sql;
 }
 
 /**
@@ -2299,7 +2376,7 @@ function teamorga_ucp_collect(int $uid): array
         JOIN " . TABLE_PREFIX . "threads t ON t.tid = tt.tid
         WHERE tp.uid = {$uid}
           AND tp.status = 'unanswered'
-          AND tt.prio != 'inactive'
+          AND " . teamorga_active_topic_sql() . "
           AND t.visible = 1
     ");
     while ($row = $db->fetch_array($q)) {
@@ -2320,7 +2397,7 @@ function teamorga_ucp_collect(int $uid): array
           AND sp.status IN ('pending','unanswered','time')
           AND s.active = 1
           AND s.pid IS NOT NULL
-          AND tt.prio != 'inactive'
+          AND " . teamorga_active_topic_sql() . "
           AND t.visible = 1
         ORDER BY p.dateline ASC, s.pid ASC
     ");
