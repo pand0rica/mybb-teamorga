@@ -10,6 +10,8 @@ $l['setting_teamorga_enabled'] = 'Enabled?';
 $l['setting_teamorga_enabled_desc'] = 'Turn the plugin on or off.';
 $l['setting_teamorga_forums'] = 'Forums';
 $l['setting_teamorga_forums_desc'] = 'Forums in which Teamorga is available. Select “All forums” for every forum; no selection = none.';
+$l['setting_teamorga_archive_forums'] = 'Archive forums';
+$l['setting_teamorga_archive_forums_desc'] = 'Topics in these forums are treated like topics with priority “Inactive”: no reminders and no open-task alerts. No selection = none.';
 $l['setting_teamorga_groups'] = 'Groups';
 $l['setting_teamorga_groups_desc'] = 'User groups that take part in Teamorga in the selected forums. Select “All groups” for everyone; no selection = none.';
 $l['setting_teamorga_edit_groups'] = 'Editor groups';

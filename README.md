@@ -28,6 +28,7 @@ Teamorga helps teams coordinate decisions in the forum. Threads can be marked as
 |---|---|
 | **Enabled** | Enable or disable the plugin globally. |
 | **Forums** | Which forums the plugin applies to. *All* (`-1`) = every forum, *None* (empty) = Teamorga is off until forums are selected. |
+| **Archive Forums** | Topics in these forums are treated like topics with priority *Inactive*: no reminders and no open-task alerts (index, UserCP). The stored priority is not changed, so a topic moved back to a normal forum works as before. Empty = none. |
 | **Groups** | Which user groups can use Teamorga. Set to `-1` for all groups; empty = no group (only the team account). Default: Super Moderators, Administrators, Moderators. |
 | **Editor Groups** | Which groups may edit any suggestion (not just their own). `-1` = all, empty = nobody (everyone edits only their own). Default: Super Moderators, Administrators, Moderators. |
 | **Default Deadline (days)** | Pre-filled deadline offset when creating a new topic. |
