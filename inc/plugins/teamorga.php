@@ -1620,7 +1620,10 @@ function teamorga_postbit(&$post)
 
     // Review controls based on user's current vote
     $teamorga_review_controls = "";
-    if ($action === "edit_suggestion" && ((int) $suggestion["owner_uid"] === $uid || teamorga_can_always_edit())) {
+    // Only the suggestion whose edit button was clicked switches into edit mode.
+    $is_edit_target = $action === "edit_suggestion"
+        && $mybb->get_input("sug_id", MyBB::INPUT_INT) === (int) $suggestion["id"];
+    if ($is_edit_target && ((int) $suggestion["owner_uid"] === $uid || teamorga_can_always_edit())) {
         // Preserve the current thread page for the cancel link.
         $edit_page      = $mybb->get_input("page", MyBB::INPUT_INT);
         $teamorga_cancel_page_param = $edit_page > 1 ? "&amp;page=" . $edit_page : "";
