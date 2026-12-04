@@ -467,8 +467,8 @@ function teamorga_activate()
     // Register MyAlerts alert type
     if (function_exists('myalerts_is_activated') && myalerts_is_activated()
         && class_exists('MybbStuff_MyAlerts_AlertTypeManager')) {
-        $alertTypeManager = MybbStuff_MyAlerts_AlertTypeManager::getInstance();
-        if ($alertTypeManager !== null) {
+        $alertTypeManager = teamorga_alert_type_manager();
+        if ($alertTypeManager) {
             if ($alertTypeManager->getByCode('teamorga_suggestion_vote') === null) {
                 $t = new MybbStuff_MyAlerts_Entity_AlertType();
                 $t->setCode('teamorga_suggestion_vote');
@@ -503,7 +503,7 @@ function teamorga_deactivate()
         // in it – otherwise a later reactivation reads the stale cache and skips
         // re-adding them, and alerts silently stop (see teamorga_get_alert_type()).
         if (class_exists('MybbStuff_MyAlerts_AlertTypeManager')) {
-            $atm = MybbStuff_MyAlerts_AlertTypeManager::getInstance();
+            $atm = teamorga_alert_type_manager();
             if ($atm) {
                 $atm->getAlertTypes(true);
             }
@@ -1512,6 +1512,17 @@ function teamorga_postbit(&$post)
             error($lang->teamorga_err_not_participant);
         }
 
+        $sug_row = $db->fetch_array(
+            $db->simple_select("teamorga_suggestions", "owner_uid,pid,tt_id,active", "id={$sug_id}")
+        );
+        if (!$sug_row) {
+            error($lang->teamorga_err_suggestion_not_found);
+        }
+        // Inactive suggestions are closed: no voting, no withdrawing
+        if (empty($sug_row["active"])) {
+            error($lang->teamorga_err_no_permission);
+        }
+
         $db->update_query(
             "teamorga_suggestion_participants",
             ["status" => $db->escape_string($new_status)],
@@ -1522,9 +1533,6 @@ function teamorga_postbit(&$post)
         if ($new_status !== "pending"
             && function_exists('myalerts_is_activated') && myalerts_is_activated()
             && class_exists('MybbStuff_MyAlerts_AlertTypeManager')) {
-            $sug_row   = $db->fetch_array(
-                $db->simple_select("teamorga_suggestions", "owner_uid,pid,tt_id", "id={$sug_id}")
-            );
             $owner_uid = (int) ($sug_row["owner_uid"] ?? 0);
 
             // Don't alert yourself
@@ -1545,7 +1553,10 @@ function teamorga_postbit(&$post)
             }
         }
 
-        redirect("showthread.php?tid={$post['tid']}&pid={$post['pid']}#pid{$post['pid']}", $lang->teamorga_msg_vote_saved);
+        // Back to the suggestion that was voted on (the handler runs in the first suggestion postbit of the page)
+        $sug_pid = (int) $sug_row["pid"];
+        $msg     = $new_status === "pending" ? $lang->teamorga_msg_vote_withdrawn : $lang->teamorga_msg_vote_saved;
+        redirect("showthread.php?tid={$post['tid']}&pid={$sug_pid}#pid{$sug_pid}", $msg);
     }
 
     // --- Render suggestion block ---
@@ -1914,6 +1925,26 @@ function teamorga_myalerts_register()
 }
 
 /**
+ * MyAlerts' alert-type manager, created on demand.
+ *
+ * getInstance() returns false until MyAlerts has created the instance in one of
+ * its hooks – which never run when the plugin is (re)activated from the CLI (deploy).
+ */
+function teamorga_alert_type_manager()
+{
+    global $db, $cache;
+
+    if (!class_exists('MybbStuff_MyAlerts_AlertTypeManager')) {
+        return null;
+    }
+    $manager = MybbStuff_MyAlerts_AlertTypeManager::getInstance();
+    if (!$manager && method_exists('MybbStuff_MyAlerts_AlertTypeManager', 'createInstance')) {
+        $manager = MybbStuff_MyAlerts_AlertTypeManager::createInstance($db, $cache);
+    }
+    return $manager ?: null;
+}
+
+/**
  * Return an enabled teamorga MyAlerts alert type, recreating the type row on the
  * fly if it is missing from the alert_types table. Returns the type or null.
  *
@@ -1939,7 +1970,7 @@ function teamorga_get_alert_type(string $code)
         return null;
     }
 
-    $manager = MybbStuff_MyAlerts_AlertTypeManager::getInstance();
+    $manager = teamorga_alert_type_manager();
     if (!$manager) {
         return null;
     }
