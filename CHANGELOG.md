@@ -4,17 +4,20 @@ All notable changes to Teamorga are documented here.
 
 ---
 
-## [Unreleased]
+## [1.3.0] – 2026-12-06
 
 ### Added
 - **UserCP "My team tasks":** topics you own where all responses are in now appear as a task (implement/publish). Needs at least one active suggestion; the team account is ignored.
 - **Archive forums:** new setting (forum select). Topics in these forums are treated like priority "Inactive" (no reminders, no open-task alerts); the stored priority stays untouched. Upgrade: deactivate and reactivate the plugin to create the setting.
 - **Add a suggestion afterwards:** authors can attach a suggestion to their own, already posted replies in Teamorga threads via an "Add suggestion" button under the post. Upgrade: deactivate and reactivate the plugin to load the new templates.
-- **UserCP page "My team tasks"** (`usercp.php?action=teamorga`): open topics and unvoted suggestions of the current team member, sorted by deadline (suggestions by post order).
+- **UserCP page "My team tasks"** (`usercp.php?action=teamorga`): open topics and unvoted suggestions of the current team member, sorted by deadline (suggestions by post order). Only threads from forums where Teamorga is enabled are listed, and a topic counts as open for a participant only while their own response is still pending.
 - **Private reminders** on that page (title, date, note; mark done, reopen, delete) in the new table `teamorga_reminders`.
 - Upgrade: deactivate and reactivate the plugin to create the table and load the new templates.
 
 ### Fixed
+- **Index alerts showed up for deleted threads.**
+- **Index alerts were duplicated on every reactivation** of the plugin.
+- **SQL error when giving up topic ownership** (the owner column is set to `NULL`).
 - **"Edit" opened several suggestions at once:** clicking *Edit* on one suggestion switched every suggestion on the page that the user may edit into edit mode, because only the action was checked, not the `sug_id`. Now only the clicked suggestion opens its edit form.
 - **Re-activation from the CLI crashed** with "Call to a member function getByCode() on bool": MyAlerts' `AlertTypeManager::getInstance()` returns `false` until one of its hooks has run, which never happens outside a page request. A new helper `teamorga_alert_type_manager()` creates the instance on demand; activation, deactivation and the alert helper use it.
 - **Vote could not be withdrawn after "Request changes":** only the "In favour" state offered a *Withdraw* button. Both states now have it; withdrawing sets the vote back to pending, returns to the suggestion's own post and confirms with "Vote withdrawn". Votes and withdrawals on deactivated suggestions are refused. Upgrade: deactivate and reactivate the plugin to load the changed template.
