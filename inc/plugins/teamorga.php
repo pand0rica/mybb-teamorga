@@ -422,6 +422,9 @@ function teamorga_activate()
         "#" . preg_quote('{$post[\'message\']}') . "#i",
         '{$post[\'message\']}{$post[\'teamorga\']}'
     );
+    // Remove earlier injections (including empty leftover spans) before injecting again
+    find_replace_templatesets("forumdisplay_thread", '#<span class="teamorga-fd-wrap">\s*(?:\{\$teamorga_forumdisplay\}\s*)?</span>#i', '', 0);
+    find_replace_templatesets("forumdisplay_thread", "#" . preg_quote('{$teamorga_forumdisplay}') . "#i", '', 0);
     find_replace_templatesets(
         "forumdisplay_thread",
         "#" . preg_quote('{$thread[\'profilelink\']}') . "#i",
@@ -524,7 +527,9 @@ function teamorga_deactivate()
     find_replace_templatesets("newreply",          "#" . preg_quote('{$teamorga_newreply_suggestion}') . "#i", '', 0);
     find_replace_templatesets("newthread",         "#" . preg_quote('{$teamorga_newreply_suggestion}') . "#i", '', 0);
     find_replace_templatesets("postbit",           "#" . preg_quote('{$post[\'teamorga\']}')          . "#i", '', 0);
-    find_replace_templatesets("forumdisplay_thread","#<span class=\"teamorga-fd-wrap\">\{\$teamorga_forumdisplay\}</span>#i", '', 0);
+    // Single-quoted on purpose: in a double-quoted string "\$" turns into a bare "$" anchor.
+    // Also catches the empty spans older versions left behind.
+    find_replace_templatesets("forumdisplay_thread",'#<span class="teamorga-fd-wrap">\s*(?:\{\$teamorga_forumdisplay\}\s*)?</span>#i', '', 0);
     find_replace_templatesets("forumdisplay_thread","#" . preg_quote('{$teamorga_forumdisplay}')      . "#i", '', 0);
     find_replace_templatesets("showthread",        '#<tr><td[^>]*>\{\$teamorga_showthread\}</td></tr>#si', '', 0);
     find_replace_templatesets("showthread",        "#" . preg_quote('{$teamorga_showthread}') . "#i",         '', 0);
