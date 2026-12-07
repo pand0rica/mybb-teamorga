@@ -4,6 +4,13 @@ All notable changes to Teamorga are documented here.
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **Empty `teamorga-fd-wrap` spans piled up in `forumdisplay_thread`:** deactivation only removed the variable, not the surrounding span, because of an escaping error in the search pattern. Deactivation and activation now remove the whole span, including leftover empty ones. Upgrade: deactivate and reactivate the plugin once.
+
+---
+
 ## [1.3.0] – 2026-12-06
 
 ### Added
