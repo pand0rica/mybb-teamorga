@@ -60,6 +60,7 @@ $l['teamorga_vote_withdraw'] = 'Zurückziehen';
 $l['teamorga_vote_you_approved'] = 'Du hast zugestimmt.';
 $l['teamorga_vote_you_disapproved'] = 'Du hast eine Änderung gewünscht.';
 $l['teamorga_participation_question'] = 'Wie möchtest du an diesem Thema teilnehmen?';
+$l['teamorga_participation_current'] = 'Dein Status: <strong>{1}</strong>. Ändern:';
 $l['teamorga_need_time_until'] = 'Ich brauche Zeit bis:';
 $l['teamorga_not_yet'] = 'Noch nicht';
 $l['teamorga_your_status'] = 'Dein Status:';

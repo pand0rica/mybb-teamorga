@@ -1147,7 +1147,13 @@ function teamorga_showthread()
     $is_owner      = !empty($topic["owner"])
         && strcasecmp($topic["owner"], $mybb->user["username"]) === 0;
 
+    $own_status = "unanswered";
+
     while ($row = $db->fetch_array($participants_q)) {
+        if ((int) $row["uid"] === $uid) {
+            $own_status = $row["status"];
+        }
+
         $safe_tag  = preg_replace("/[^a-zA-Z0-9_-]/", "", $row["username"]);
         $user_link = "<{$safe_tag}>" . build_profile_link($row["username"]) . "</{$safe_tag}>";
 
@@ -1222,6 +1228,19 @@ function teamorga_showthread()
     if (teamorga_can_always_edit() || (int) $topic["organizer_uid"] === $uid) {
         eval("\$teamorga_can_edit_topic = \"" . $templates->get("teamorga_showthread_header_edit_link") . "\";");
     }
+
+    // Participation form: once answered, show the status and offer only the alternatives
+    $status_groups = ["pending" => "approved", "approved" => "approved",
+        "abstain" => "abstain", "disapproved" => "abstain", "time" => "time"];
+    $own_group     = $status_groups[$own_status] ?? "";
+    $teamorga_participation_question = $lang->teamorga_participation_question;
+    if ($own_group !== "") {
+        $status_label = "teamorga_status_" . $own_group;
+        $teamorga_participation_question = $lang->sprintf($lang->teamorga_participation_current, $lang->$status_label);
+    }
+    // "More time" stays available so the proposed date can be changed
+    $teamorga_hide_approved = $own_group === "approved" ? "display:none" : "";
+    $teamorga_hide_abstain  = $own_group === "abstain" ? "display:none" : "";
 
     // Render sub-templates
     eval("\$teamorga_ownership_form      = \"" . $templates->get("teamorga_showthread_ownership_form") . "\";");
