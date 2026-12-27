@@ -8,6 +8,7 @@ All notable changes to Teamorga are documented here.
 
 ### Fixed
 - **Empty `teamorga-fd-wrap` spans piled up in `forumdisplay_thread`:** deactivation only removed the variable, not the surrounding span, because of an escaping error in the search pattern. Deactivation and activation now remove the whole span, including leftover empty ones. Upgrade: deactivate and reactivate the plugin once.
+- **Participation buttons looked unanswered after responding:** the topic panel now shows your current status and offers only the other options ("More time" stays, to change the date). Upgrade: deactivate and reactivate the plugin to load the changed template.
 
 ---
 

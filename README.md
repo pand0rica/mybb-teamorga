@@ -69,6 +69,8 @@ The Teamorga panel shown above the posts lets members indicate their participati
 - **Enthalten** – I abstain.
 - **Mehr Zeit** – I need more time.
 
+Once you have responded, the panel shows your current status and offers the other options so you can change it.
+
 The panel also shows which members have confirmed, abstained, or not yet responded.
 
 #### Forum topic list
