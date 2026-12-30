@@ -1443,7 +1443,7 @@ function teamorga_postbit(&$post)
     }
 
     $uid    = (int) $mybb->user["uid"];
-    $tid    = $mybb->get_input("tid", MyBB::INPUT_INT);
+    $tid    = (int) $post["tid"];
     $action = $mybb->get_input("teamorga_action");
 
     // --- POST: save suggestion text edit ---
@@ -1455,7 +1455,7 @@ function teamorga_postbit(&$post)
             error($lang->teamorga_err_invalid_suggestion);
         }
 
-        $sug_row = $db->fetch_array($db->simple_select("teamorga_suggestions", "id,owner_uid", "id={$sug_id}"));
+        $sug_row = $db->fetch_array($db->simple_select("teamorga_suggestions", "id,owner_uid,pid", "id={$sug_id}"));
         if (!$sug_row || ((int) $sug_row["owner_uid"] !== $uid && !teamorga_can_always_edit())) {
             error($lang->teamorga_err_no_edit_permission);
         }
@@ -1464,7 +1464,9 @@ function teamorga_postbit(&$post)
             "suggestion" => $db->escape_string($mybb->get_input("suggestion"))
         ], "id={$sug_id}");
 
-        redirect("showthread.php?tid={$post['tid']}&pid={$post['pid']}#pid{$post['pid']}", $lang->teamorga_msg_suggestion_updated);
+        // The handler runs in the first suggestion postbit of the page, so use the edited suggestion's post
+        $sug_pid = (int) $sug_row["pid"];
+        redirect("showthread.php?tid={$post['tid']}&pid={$sug_pid}#teamorga_sug_{$sug_pid}", $lang->teamorga_msg_suggestion_updated);
     }
 
     // --- POST: toggle suggestion active/inactive ---
@@ -1508,7 +1510,7 @@ function teamorga_postbit(&$post)
         }
 
         $sug_pid = (int) $srow["pid"];
-        redirect("showthread.php?tid={$post['tid']}&pid={$sug_pid}#pid{$sug_pid}", $lang->teamorga_msg_suggestion_updated);
+        redirect("showthread.php?tid={$post['tid']}&pid={$sug_pid}#teamorga_sug_{$sug_pid}", $lang->teamorga_msg_suggestion_updated);
     }
 
     // --- POST: review or withdraw review of suggestion ---
@@ -1580,7 +1582,7 @@ function teamorga_postbit(&$post)
         // Back to the suggestion that was voted on (the handler runs in the first suggestion postbit of the page)
         $sug_pid = (int) $sug_row["pid"];
         $msg     = $new_status === "pending" ? $lang->teamorga_msg_vote_withdrawn : $lang->teamorga_msg_vote_saved;
-        redirect("showthread.php?tid={$post['tid']}&pid={$sug_pid}#pid{$sug_pid}", $msg);
+        redirect("showthread.php?tid={$post['tid']}&pid={$sug_pid}#teamorga_sug_{$sug_pid}", $msg);
     }
 
     // --- Render suggestion block ---
@@ -1615,15 +1617,12 @@ function teamorga_postbit(&$post)
     // Edit button (owner or privileged)
     $teamorga_edit_button = "";
     if ((int) $suggestion["owner_uid"] === $uid || teamorga_can_always_edit()) {
-        // Preserve the current thread page so the edit form stays on the
-        // page where the suggestion actually is (default would be page 1).
-        $current_page = $mybb->get_input("page", MyBB::INPUT_INT);
-        $page_param   = $current_page > 1 ? "&amp;page=" . $current_page : "";
-        $teamorga_edit_button = '<form method="get" action="showthread.php#pid' . (int) $post["pid"] . '" class="teamorga-inline-form">'
+        // Pass the pid (not the page): MyBB then opens the thread page containing this post
+        $teamorga_edit_button = '<form method="get" action="showthread.php#teamorga_sug_' . (int) $post["pid"] . '" class="teamorga-inline-form">'
             . '<input type="hidden" name="tid" value="' . (int) $post["tid"] . '" />'
+            . '<input type="hidden" name="pid" value="' . (int) $post["pid"] . '" />'
             . '<input type="hidden" name="sug_id" value="' . (int) $suggestion["id"] . '" />'
             . '<input type="hidden" name="teamorga_action" value="edit_suggestion" />'
-            . ($current_page > 1 ? '<input type="hidden" name="page" value="' . $current_page . '" />' : '')
             . '<input type="submit" class="button" value="' . htmlspecialchars_uni($lang->teamorga_edit) . '" /></form>';
     }
 
@@ -1648,10 +1647,6 @@ function teamorga_postbit(&$post)
     $is_edit_target = $action === "edit_suggestion"
         && $mybb->get_input("sug_id", MyBB::INPUT_INT) === (int) $suggestion["id"];
     if ($is_edit_target && ((int) $suggestion["owner_uid"] === $uid || teamorga_can_always_edit())) {
-        // Preserve the current thread page for the cancel link.
-        $edit_page      = $mybb->get_input("page", MyBB::INPUT_INT);
-        $teamorga_cancel_page_param = $edit_page > 1 ? "&amp;page=" . $edit_page : "";
-        $teamorga_cancel_page_field = $edit_page > 1 ? '<input type="hidden" name="page" value="' . $edit_page . '" />' : "";
         $teamorga_suggestion_text = "";
         eval("\$teamorga_suggestion_text = \"" . $templates->get("teamorga_suggestion_edit_form") . "\";");
         $teamorga_suggestion_author = "";
@@ -1665,6 +1660,9 @@ function teamorga_postbit(&$post)
             eval("\$teamorga_review_controls = \"" . $templates->get("teamorga_review_controls_pending") . "\";");
         }
     }
+
+    // A collapsed (inactive) box must be open while its text is being edited
+    $teamorga_box_open = $is_edit_target ? " open" : "";
 
     // Suggestion participant list
     $list_approved = $list_disapproved = $list_pending = [];

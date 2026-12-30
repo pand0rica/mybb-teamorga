@@ -7,6 +7,7 @@ All notable changes to Teamorga are documented here.
 ## [Unreleased]
 
 ### Fixed
+- **Editing suggestions jumped to other posts or thread pages:** "Edit" and "Cancel" now open the page containing the suggestion, and saving returns to the edited suggestion instead of the first one on the page. Activating/deactivating a suggestion on later thread pages now works and stays there. Upgrade: deactivate and reactivate the plugin to load the changed templates.
 - **Empty `teamorga-fd-wrap` spans piled up in `forumdisplay_thread`:** deactivation only removed the variable, not the surrounding span, because of an escaping error in the search pattern. Deactivation and activation now remove the whole span, including leftover empty ones. Upgrade: deactivate and reactivate the plugin once.
 - **Participation buttons looked unanswered after responding:** the topic panel now shows your current status and offers only the other options ("More time" stays, to change the date). Upgrade: deactivate and reactivate the plugin to load the changed template.
 
